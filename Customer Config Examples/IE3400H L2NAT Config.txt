@@ -7,30 +7,29 @@ Recommended Configuration
 
   interface Vlan10
    description ENDPOINT-GATEWAY
-   ip address 192.168.1.254 255.255.255.0
+   ip address 192.168.1.20 255.255.255.0
    no shutdown
 
   interface GigabitEthernet1/0
-   description UPLINK-TO-L3-TRANSIT
-   no switchport
-   ip address 10.0.0.1 255.255.255.252
-   l2nat Site1-NAT
-   no shutdown
-
-  interface GigabitEthernet1/1
    description ENDPOINT-DEVICE-PORT
    switchport mode access
    switchport access vlan 10
    spanning-tree portfast
-   no shutdown
 
-  l2nat instance Site1-NAT
-   inside from network 192.168.1.0 to 10.1.1.0 mask 255.255.255.0
+  interface GigabitEthernet1/1
+   description Uplink to outside 10.1.1.0/24
+   switchport mode access
+   switchport access vlan 10
+   spanning-tree portfast
+   l2nat Boat1
+
+  l2nat instance Boat1
+   ! Inside hosts .2 through .254 map one-to-one to 10.1.1.2 through 10.1.1.254
+   inside from range 192.168.1.2 to 10.1.1.2 253
+   ! The real gateway 10.1.1.1 appears to inside hosts as 192.168.1.1
+   outside from host 10.1.1.1 to 192.168.1.1
    fixup all
    exit
-
-  ip route 10.1.2.0 255.255.255.0 10.0.0.2
-
 
   Switch 2:
 
@@ -39,40 +38,26 @@ Recommended Configuration
 
   interface Vlan10
    description ENDPOINT-GATEWAY
-   ip address 192.168.1.254 255.255.255.0
+   ip address 192.168.1.20 255.255.255.0
    no shutdown
-   
+
   interface GigabitEthernet1/0
-   description UPLINK-TO-L3-TRANSIT
-   no switchport
-   ip address 10.0.0.5 255.255.255.252
-   l2nat Site2-NAT
-   no shutdown
-   
-  interface GigabitEthernet1/1
    description ENDPOINT-DEVICE-PORT
    switchport mode access
    switchport access vlan 10
    spanning-tree portfast
-   no shutdown
-   
-  l2nat instance Site2-NAT
-   inside from network 192.168.1.0 to 10.1.2.0 mask 255.255.255.0
+
+  interface GigabitEthernet1/1
+   description Uplink to outside 10.1.2.0/24
+   switchport mode access
+   switchport access vlan 10
+   spanning-tree portfast
+   l2nat Boat2
+
+  l2nat instance Boat2
+   ! Inside hosts .2 through .254 map one-to-one to 10.1.2.2 through 10.1.2.254
+   inside from range 192.168.1.2 to 10.1.2.2 253
+   ! The real gateway 10.1.2.1 appears to inside hosts as 192.168.1.1
+   outside from host 10.1.2.1 to 192.168.1.1
    fixup all
    exit
-  
-  ip route 10.1.1.0 255.255.255.0 10.0.0.6
-
-  L3 Transit Switch:
-  ip route 10.1.1.0 255.255.255.0 10.0.0.1
-  ip route 10.1.2.0 255.255.255.0 10.0.0.5
-
-
-Verification Commands
-
-  show l2nat instance
-  show l2nat instance Site1-NAT    ! per-instance translations and stats
-  show l2nat translations
-  show l2nat statistics
-  show ip route 10.1.2.0
-  ping 10.1.2.10 source vlan 10
