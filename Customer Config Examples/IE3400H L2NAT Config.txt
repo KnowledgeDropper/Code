@@ -24,7 +24,7 @@ Recommended Configuration
    l2nat Boat1
 
   l2nat instance Boat1
-   ! Inside hosts .2 through .254 map one-to-one to 10.1.1.2 through 10.1.1.254
+   ! Inside hosts .2 through .128 map one-to-one to 10.1.1.2 through 10.1.1.128
    inside from range 192.168.1.2 to 10.1.1.2 127
    ! The real gateway 10.1.1.1 appears to inside hosts as 192.168.1.1
    outside from host 10.1.1.1 to 192.168.1.1
@@ -55,7 +55,7 @@ Recommended Configuration
    l2nat Boat2
 
   l2nat instance Boat2
-   ! Inside hosts .2 through .254 map one-to-one to 10.1.2.2 through 10.1.2.254
+   ! Inside hosts .2 through .128 map one-to-one to 10.1.2.2 through 10.1.2.128
    inside from range 192.168.1.2 to 10.1.2.2 127
    ! The real gateway 10.1.2.1 appears to inside hosts as 192.168.1.1
    outside from host 10.1.2.1 to 192.168.1.1
